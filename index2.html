@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bistro Pro Mobile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap');
+        body { font-family: 'Cairo', sans-serif; background: #f1f5f9; touch-action: manipulation; overflow: hidden; }
+        .app-container { max-width: 500px; margin: 0 auto; height: 100vh; background: #fff; position: relative; overflow: hidden; }
+        .tab-transition-enter-active, .tab-transition-leave-active { transition: all 0.3s ease-out; }
+        .tab-transition-enter-from { opacity: 0; transform: scale(1.05); }
+        .tab-transition-leave-to { opacity: 0; transform: scale(0.95); }
+        .category-pill.active { background: #f97316; color: white; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); }
+        .bottom-nav { border-radius: 24px 24px 0 0; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+<div id="app" class="app-container flex flex-col">
+    <transition name="tab-transition" mode="out-in">
+        
+        <div v-if="page === 'home'" key="home" class="h-full flex flex-col p-8 bg-slate-900 justify-between text-white">
+            <div class="mt-20 text-center animate__animated animate__fadeInDown">
+                <div class="text-8xl mb-4">👨‍🍳</div>
+                <h1 class="text-4xl font-extrabold tracking-tighter">BISTRO <span class="text-orange-500">PRO</span></h1>
+                <p class="text-slate-400 mt-2 text-lg">أسرع منيو تفاعلي بلمسة واحدة</p>
+            </div>
+            <button @click="page = 'menu'" class="w-full bg-orange-600 py-5 rounded-3xl text-xl font-bold shadow-2xl active:scale-95 transition-all">
+                ابدأ الطلب الآن
+            </button>
+        </div>
+
+        <div v-else-if="page === 'menu'" key="menu" class="h-full flex flex-col bg-slate-50">
+            <div class="p-6 pb-4 bg-white">
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-2xl font-bold text-slate-800">اكتشف القائمة</span>
+                    <div class="relative" @click="page = 'cart'">
+                        <div class="bg-slate-100 p-3 rounded-2xl">🛒</div>
+                        <span v-if="cart.length > 0" class="absolute -top-2 -right-2 bg-orange-500 text-white text-xs w-6 h-6 flex items-center justify-center rounded-full border-2 border-white animate__animated animate__bounceIn">
+                            {{ cart.length }}
+                        </span>
+                    </div>
+                </div>
+                <div class="flex space-x-3 overflow-x-auto pb-2 no-scrollbar flex-row-reverse">
+                    <button v-for="c in categories" :key="c" @click="activeCat = c" 
+                            :class="['category-pill px-6 py-2 rounded-full font-bold whitespace-nowrap transition-all ml-2', activeCat === c ? 'active' : 'bg-slate-100 text-slate-500']">
+                        {{ c }}
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-6 pt-2 space-y-4 pb-28">
+                <div v-for="item in filteredItems" :key="item.id" 
+                     class="bg-white p-3 rounded-[1.5rem] flex items-center shadow-sm border border-slate-100 animate__animated animate__fadeInUp">
+                    <div class="w-20 h-20 bg-slate-50 rounded-2xl flex items-center justify-center text-4xl">{{item.img}}</div>
+                    <div class="flex-1 px-4">
+                        <h4 class="font-bold text-slate-800">{{item.name}}</h4>
+                        <p class="text-orange-600 font-black">{{item.price}}$</p>
+                    </div>
+                    <button @click="addToCart(item)" class="bg-slate-900 text-white w-10 h-10 rounded-xl flex items-center justify-center active:scale-90 transition">+</button>
+                </div>
+            </div>
+
+            <div class="absolute bottom-0 w-full bg-white p-4 flex justify-around items-center bottom-nav">
+                <button @click="page = 'home'" class="text-slate-400">🏠</button>
+                <button class="text-orange-500 text-3xl">⊕</button>
+                <button @click="page = 'cart'" class="text-slate-400">📋</button>
+            </div>
+        </div>
+
+        <div v-else-if="page === 'cart'" key="cart" class="h-full flex flex-col bg-white p-6">
+            <div class="flex items-center mb-8">
+                <button @click="page = 'menu'" class="text-2xl ml-4">✕</button>
+                <h2 class="text-2xl font-bold">سلة الطلبات</h2>
+            </div>
+            
+            <div v-if="cart.length === 0" class="flex-1 flex flex-col items-center justify-center text-slate-400">
+                <div class="text-6xl mb-4">🛒</div>
+                <p>السلة فاضية.. شو ناطر؟</p>
+            </div>
+
+            <div v-else class="flex-1 overflow-y-auto space-y-4">
+                <div v-for="(ci, index) in cart" :key="index" class="flex justify-between items-center border-b pb-4">
+                    <span class="text-lg font-bold">{{ci.name}}</span>
+                    <div class="flex items-center space-x-4">
+                        <span class="font-black text-orange-600">{{ci.price}}$</span>
+                        <button @click="cart.splice(index, 1)" class="text-red-400 text-sm">حذف</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-auto pt-6 border-t">
+                <div class="flex justify-between text-2xl font-black mb-6">
+                    <span>الإجمالي:</span>
+                    <span>{{ totalPrice }}$</span>
+                </div>
+                <button @click="alert('تم إرسال الطلب للمطبخ! 🔥')" class="w-full bg-green-600 text-white py-5 rounded-[2rem] font-bold text-xl shadow-lg shadow-green-100">
+                    تأكيد الطلب
+                </button>
+            </div>
+        </div>
+
+    </transition>
+</div>
+
+<script>
+    const { createApp, ref, computed } = Vue;
+    createApp({
+        setup() {
+            const page = ref('home');
+            const activeCat = ref('الكل');
+            const cart = ref([]);
+            const categories = ['الكل', 'برجر', 'بيتزا', 'مقبلات'];
+            
+            const items = [
+                {id:1, name:'دبل تشيز برجر', price:12, img:'🍔', cat:'برجر'},
+                {id:2, name:'بيتزا مارغريتا', price:10, img:'🍕', cat:'بيتزا'},
+                {id:3, name:'بطاطا كريسبي', price:5, img:'🍟', cat:'مقبلات'},
+                {id:4, name:'برجر دجاج سبايسي', price:11, img:'🍗', cat:'برجر'},
+                {id:5, name:'بيتزا بيبروني', price:14, img:'🍕', cat:'بيتزا'}
+            ];
+
+            const filteredItems = computed(() => {
+                return activeCat.value === 'الكل' ? items : items.filter(i => i.cat === activeCat.value);
+            });
+
+            const totalPrice = computed(() => cart.value.reduce((sum, item) => sum + item.price, 0));
+
+            const addToCart = (item) => {
+                cart.value.push(item);
+            };
+
+            return { page, activeCat, categories, items, filteredItems, cart, addToCart, totalPrice }
+        }
+    }).mount('#app')
+</script>
+</body>
+</html>
