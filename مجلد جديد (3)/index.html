@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neo Diner | منيو المستقبل</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+        body { font-family: 'Tajawal', sans-serif; background-color: #0f172a; }
+        .glass { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .safe-area { max-width: 430px; margin: 0 auto; min-height: 100vh; position: relative; overflow: hidden; background: #f8fafc; }
+        .fade-enter-active, .fade-leave-active { transition: all 0.4s ease; }
+        .fade-enter-from { opacity: 0; transform: translateX(50px); }
+        .fade-leave-to { opacity: 0; transform: translateX(-50px); }
+    </style>
+</head>
+<body>
+
+<div id="app" class="safe-area shadow-2xl">
+    <transition name="fade" mode="out-in">
+        
+        <div v-if="screen === 'welcome'" key="welcome" class="h-screen bg-slate-900 flex flex-col items-center justify-center p-8 text-center">
+            <div class="text-7xl mb-6 animate__animated animate__bounceIn">🍽️</div>
+            <h1 class="text-4xl font-black text-white mb-2 tracking-tight">NEO DINER</h1>
+            <p class="text-slate-400 mb-12">تذوق الفن في كل لقمة</p>
+            <div class="space-y-4 w-full">
+                <button @click="screen = 'menu'" v-for="cat in categories" :key="cat.name" 
+                        class="glass w-full p-5 rounded-2xl text-white flex justify-between items-center hover:bg-white/20 transition-all">
+                    <span class="text-xl font-bold">{{cat.emoji}} {{cat.name}}</span>
+                    <span>←</span>
+                </button>
+            </div>
+        </div>
+
+        <div v-else-if="screen === 'menu'" key="menu" class="p-6 h-screen overflow-y-auto pb-24">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-black text-slate-800">قائمة الطعام</h2>
+                <div class="bg-orange-500 text-white p-3 rounded-full shadow-lg">🛒</div>
+            </div>
+            <div class="grid gap-6">
+                <div v-for="item in items" :key="item.id" @click="openDetail(item)"
+                     class="bg-white p-4 rounded-[2rem] shadow-sm border border-slate-100 flex items-center cursor-pointer active:scale-95 transition-transform">
+                    <div class="text-5xl bg-slate-50 p-4 rounded-2xl mr-4">{{item.img}}</div>
+                    <div class="flex-1 text-right pr-4">
+                        <h3 class="font-bold text-lg text-slate-800">{{item.name}}</h3>
+                        <p class="text-orange-600 font-black text-xl">{{item.price}}$</p>
+                    </div>
+                    <div class="text-yellow-500 font-bold text-sm">★ {{item.rating}}</div>
+                </div>
+            </div>
+            <button @click="screen = 'welcome'" class="fixed bottom-6 left-6 bg-slate-800 text-white p-4 rounded-full shadow-2xl">🏠</button>
+        </div>
+
+        <div v-else-if="screen === 'detail'" key="detail" class="h-screen bg-white flex flex-col p-8 animate__animated animate__slideInUp">
+            <button @click="screen = 'menu'" class="text-3xl self-start mb-6">✕</button>
+            <div class="text-[120px] text-center my-8 animate__animated animate__zoomIn">{{selectedItem.img}}</div>
+            <div class="flex justify-between items-start mb-4">
+                <h2 class="text-4xl font-black text-slate-900">{{selectedItem.name}}</h2>
+                <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full font-bold">⭐ {{selectedItem.rating}}</span>
+            </div>
+            <p class="text-slate-500 text-lg leading-relaxed mb-10">{{selectedItem.desc}}</p>
+            <div class="mt-auto flex gap-4">
+                <div class="flex-1 bg-slate-100 p-5 rounded-3xl flex items-center justify-between font-black text-2xl">
+                    <button class="text-orange-500">-</button> 1 <button class="text-orange-500">+</button>
+                </div>
+                <button @click="screen = 'menu'" class="flex-[2] bg-orange-600 text-white rounded-3xl font-bold text-xl shadow-xl shadow-orange-200">
+                    أضف للطلب ({{selectedItem.price}}$)
+                </button>
+            </div>
+        </div>
+
+    </transition>
+</div>
+
+<script>
+    const { createApp, ref } = Vue;
+    createApp({
+        setup() {
+            const screen = ref('welcome');
+            const selectedItem = ref(null);
+            const categories = [
+                {name: 'البرجر الملكي', emoji: '🍔'},
+                {name: 'بيتزا الحطب', emoji: '🍕'},
+                {name: 'سوشي الماستر', emoji: '🍣'}
+            ];
+            const items = [
+                {id: 1, name: 'ترافل برجر', price: '14', rating: '4.9', img: '🍔', desc: 'لحم أنغوس مشوي على اللهب مع صوص الترافل وجبنة الموزاريلا المعتقة.'},
+                {id: 2, name: 'بيتزا نابولي', price: '18', rating: '4.8', img: '🍕', desc: 'عجينة مخمرة لـ 48 ساعة مع ريحان طازج وزيت زيتون بكر.'},
+                {id: 3, name: 'كاليفورنيا رول', price: '22', rating: '5.0', img: '🍣', desc: 'مزيج رائع من السلطعون والأفوكادو مع لمسة من صوص الصويا الفاخر.'}
+            ];
+            const openDetail = (item) => {
+                selectedItem.value = item;
+                screen.value = 'detail';
+            };
+            return { screen, categories, items, selectedItem, openDetail }
+        }
+    }).mount('#app')
+</script>
+</body>
+</html>
